@@ -150,7 +150,7 @@ function fsr_etit_office_hours_shortcode($atts): string {
                                         $suffix_image = fsr_get_mail_suffix_setting();
                                         $email_output = esc_html($member['email']);
                                         if (!empty($suffix_image)) {
-                                            $email_output .= ' <img class="fsr-email-suffix" src="' . esc_url($suffix_image) . '" alt="@" class="fsr-email-suffix">';
+                                            $email_output .= ' <img class="fsr-email-suffix" src="' . esc_url($suffix_image) . '" alt="@">';
                                         }
                                         $parts[] = $email_output;
                                     }

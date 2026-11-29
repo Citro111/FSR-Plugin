@@ -154,13 +154,19 @@ foreach ($teams as $team_id => $team_data) {
                 </div>
             <?php endif; ?>
             <?php if (!empty($prefix)): ?>
-                <div class="fsr-email-text" style="display: flex; align-items: center;">
-                    <span class="fsr-email-text">
+                <div>
+                    <span>
                         <?php echo esc_html($prefix); ?>
                     </span>
+
                     <?php $suffix_image = fsr_get_mail_suffix_setting(); ?>
+
                     <?php if (!empty($suffix_image)) : ?>
-                        <img src="<?php echo esc_url($suffix_image); ?>" alt="@-Suffix" class="fsr-email-suffix">
+                        <img
+                            src="<?php echo esc_url($suffix_image); ?>"
+                            alt="@-Suffix"
+                            class="fsr-email-suffix"
+                        >
                     <?php endif; ?>
                 </div>
             <?php endif; ?>
