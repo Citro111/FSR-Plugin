@@ -8,7 +8,7 @@ $mobile_cols = max(1, min($tablet_cols, absint($layout_settings['mobile_cols'] ?
 
 $teams = [
     'gewaehlte' => ['title' => 'Gewählte Mitglieder', 'list' => []],
-    'helfer'    => ['title' => 'Freie Helfer', 'list' => []],
+    'helfer'    => ['title' => 'Freiwillige Helfende', 'list' => []],
     'ehemalige' => ['title' => 'Ehemalige', 'list' => []]
 ];
 foreach ($members as $m) {
@@ -57,11 +57,7 @@ foreach ($teams as $team_id => $team_data) {
             $full_name = trim(($m['first_name'] ?? '') . ' ' . ($m['last_name'] ?? ''));
             $team_label = ucfirst($team_id);
             $prefix = !empty($m['email_prefix']) ? $m['email_prefix'] : '';
-            if (empty($prefix) && !empty($m['first_name'])) {
-                $prefix = strtolower($m['first_name']);
-                $prefix = str_replace(['ä', 'ö', 'ü', 'ß'], ['ae', 'oe', 'ue', 'ss'], $prefix);
-                $prefix = preg_replace('/[^a-z0-9_.-]/', '', $prefix);
-            }
+
             ?>
             <article class="fsr-member-card fsr-team-<?php echo esc_attr($team_id); ?>">
                 <div class="fsr-member-image">
