@@ -41,7 +41,7 @@ $all_amt_tags_json = wp_json_encode(array_values($unique_amter));
         Mitglieder-Konfiguration
     </h3>
 
-    <div class="fsr-shortcode-info">
+    <div class="fsr-membercards-settings">
         <form method="post" action="options.php" class="fsr-layout-settings-form">
             <?php settings_fields('fsr_membercards_layout_settings'); ?>
             <h4>Responsive Spalten (global für alle [fsr_members]-Shortcodes)</h4>
@@ -52,11 +52,8 @@ $all_amt_tags_json = wp_json_encode(array_values($unique_amter));
             </div>
             <?php submit_button('Layout speichern', 'secondary', 'submit', false); ?>
         </form>
-    </div>
-
-    <div class="fsr-mail-atsuffix">
-        <h4>Bild für das Mail @-Suffix</h4>
         <form method="post" action="options.php" class="fsr-mail-suffix-form">
+            <h4>Bild für das Mail @-Suffix</h4>
             <?php settings_fields('fsr_mail_suffix_url'); ?>
             <?php fsr_render_image_picker_field('fsr_mail_suffix_url', $mail_suffix, 'fsr-image-picker-suffix'); ?>
             <?php submit_button('Suffix speichern', 'secondary', 'submit', false); ?>

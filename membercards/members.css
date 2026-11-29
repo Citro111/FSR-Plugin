@@ -56,7 +56,7 @@
     border-color: var(--theme-palette-color-7);
 }
 
-.fsr-member-card:hover img {
+.fsr-member-card:hover .fsr-member-image img {
     width: 180px;
     height: 180px;
     border-radius: 30%;
@@ -65,7 +65,7 @@
     box-shadow: 0 12px 24px rgba(0,0,0,.18);
 }
 
-.fsr-member-card img{
+.fsr-member-image img{
     width:150px;
     height:150px;
     object-fit:cover;

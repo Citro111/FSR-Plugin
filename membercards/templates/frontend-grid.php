@@ -90,7 +90,15 @@ foreach ($teams as $team_id => $team_data) {
                     </div>
                 <?php endif; ?>
                 <?php if (!empty($prefix)): ?>
-                    <p class="fsr-email-text"><?php echo esc_html($prefix . FSR_EMAIL_SUFFIX); ?></p>
+                    <div class="fsr-email-text" style="display: flex; align-items: center;">
+                        <span class="fsr-email-text">
+                            <?php echo esc_html($prefix); ?>
+                        </span>
+                        <?php $suffix_image = fsr_get_mail_suffix_setting(); ?>
+                        <?php if (!empty($suffix_image)) : ?>
+                            <img src="<?php echo esc_url($suffix_image); ?>" alt="@-Suffix" class="fsr-email-suffix">
+                        <?php endif; ?>
+                    </div>
                 <?php endif; ?>
                 <div class="fsr-ehemalige-info">
                     <?php if(!empty($m['erstes_jahr'])): ?><div>Dabei seit: <?php echo esc_html($m['erstes_jahr']); ?></div><?php endif; ?>
@@ -152,7 +160,7 @@ foreach ($teams as $team_id => $team_data) {
                     </span>
                     <?php $suffix_image = fsr_get_mail_suffix_setting(); ?>
                     <?php if (!empty($suffix_image)) : ?>
-                        <img src="<?php echo esc_url($suffix_image); ?>" alt="@-Suffix" class="fsr-email-suffix-image">
+                        <img src="<?php echo esc_url($suffix_image); ?>" alt="@-Suffix" class="fsr-email-suffix">
                     <?php endif; ?>
                 </div>
             <?php endif; ?>
