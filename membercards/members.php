@@ -31,12 +31,14 @@ function fsr_members_admin_assets($hook) {
         return;
     }
 
+    // Load the native WordPress Media Library modal on this settings page only.
+    wp_enqueue_media();
     wp_enqueue_script('jquery-ui-sortable');
     wp_enqueue_style(
         'fsr-members-admin-css',
         plugin_dir_url(__FILE__) . 'assets/admin-style.css',
         [],
-        '1.2.0'
+        '1.3.0'
     );
 }
 
@@ -100,7 +102,7 @@ function fsr_sanitize_member_record($member) {
     $member['sort_order'] = absint($member['sort_order']);
     $member['first_name'] = fsr_member_clean_text($member['first_name']);
     $member['last_name'] = fsr_member_clean_text($member['last_name']);
-    $member['image'] = esc_url_raw(trim((string) $member['image']));
+    $member['image'] = fsr_sanitize_image_value($member['image']);
     $member['studiengang'] = fsr_member_clean_text($member['studiengang']);
     $member['abschluss'] = in_array($member['abschluss'], ['B.Sc.', 'M.Sc.','Abgeschlossen'], true) ? $member['abschluss'] : '';
     $member['pronomen'] = fsr_member_clean_text($member['pronomen']);
@@ -578,37 +580,171 @@ function fsr_register_mail_suffix_setting() {
         'fsr_mail_suffix_url',
         [
             'type' => 'string',
-            'sanitize_callback' => 'sanitize_text_field',
+            'sanitize_callback' => 'fsr_sanitize_image_value',
             'default' => '',
         ]
     );
 }
+add_action('admin_init', 'fsr_register_mail_suffix_setting');
 
-function fsr_get_mail_suffix_setting() {
-    return fsr_image_to_url(get_option('fsr_mail_suffix_url', ''));
-}
+/**
+ * Returns an attachment ID from an explicit attachment value or a legacy
+ * numeric value. A zero return value means the value is not a Media Library ID.
+ */
+function fsr_image_attachment_id($value) {
+    if (!is_scalar($value)) {
+        return 0;
+    }
 
-function fsr_set_mail_suffix_setting($value) {
-    $value = sanitize_text_field((string) $value);
-    update_option('fsr_mail_suffix_url', $value);
+    $value = trim((string) $value);
+    if (!preg_match('/^(?:attachment:)?([1-9][0-9]*)$/i', $value, $matches)) {
+        return 0;
+    }
+
+    return absint($matches[1]);
 }
 
 /**
- * Converts an image URL or WordPress attachment ID into an image URL.
+ * Sanitizes values stored for image fields.
+ *
+ * New Media Library values use the unambiguous "attachment:123" format.
+ * Existing numeric attachment IDs are normalized to that format, while
+ * existing HTTP(S) URLs remain compatible.
  */
-function fsr_image_to_url($value, $size = 'full') {
-    if (empty($value)) {
+function fsr_sanitize_image_value($value) {
+    if (!is_scalar($value)) {
         return '';
     }
-    // WordPress Media Library attachment ID
-    if (is_numeric($value)) {
-        $url = wp_get_attachment_image_url((int) $value, $size);
-        return $url ?: '';
+
+    $value = trim((string) wp_unslash($value));
+    if ($value === '') {
+        return '';
     }
-    // External image URL
-    return esc_url_raw($value);
+
+    $attachment_id = fsr_image_attachment_id($value);
+    if ($attachment_id > 0) {
+        if (get_post_type($attachment_id) !== 'attachment' || !wp_attachment_is_image($attachment_id)) {
+            return '';
+        }
+
+        return 'attachment:' . $attachment_id;
+    }
+
+    // Only allow ordinary web URLs. Schemes such as javascript: and data: are rejected.
+    return esc_url_raw($value, ['http', 'https']);
 }
 
+/**
+ * Resolves either an attachment reference or an external image URL to a URL.
+ * The function is the single lookup point used by all frontend templates.
+ */
+function fsr_image_to_url($value, $size = 'full') {
+    $value = fsr_sanitize_image_value($value);
+    if ($value === '') {
+        return '';
+    }
+
+    $attachment_id = fsr_image_attachment_id($value);
+    if ($attachment_id > 0) {
+        $url = wp_get_attachment_image_url($attachment_id, $size);
+        if (!$url && $size !== 'full') {
+            $url = wp_get_attachment_image_url($attachment_id, 'full');
+        }
+
+        return $url ? esc_url_raw($url, ['http', 'https']) : '';
+    }
+
+    return $value;
+}
+
+/**
+ * Returns the stored value for the mail suffix field, not its resolved URL.
+ * This is important so the admin form can preserve attachment references.
+ */
+function fsr_get_mail_suffix_setting_raw() {
+    return fsr_sanitize_image_value(get_option('fsr_mail_suffix_url', ''));
+}
+
+/**
+ * Returns the resolved mail suffix image URL for frontend output.
+ */
+function fsr_get_mail_suffix_setting($size = 'medium') {
+    return fsr_image_to_url(get_option('fsr_mail_suffix_url', ''), $size);
+}
+
+function fsr_set_mail_suffix_setting($value) {
+    update_option('fsr_mail_suffix_url', fsr_sanitize_image_value($value));
+}
+
+/**
+ * Outputs a reusable URL / Media Library field.
+ *
+ * The named hidden input is the only submitted value. The URL input and media
+ * controls are UI controls, allowing the existing member AJAX save flow and
+ * the options.php suffix form to keep their current storage mechanics.
+ */
+function fsr_render_image_picker_field($name, $value, $wrapper_class = '') {
+    $stored_value = fsr_sanitize_image_value($value);
+    $attachment_id = fsr_image_attachment_id($stored_value);
+    $is_media = $attachment_id > 0;
+    $url_value = $is_media ? '' : $stored_value;
+
+    $media_label = '';
+    $preview_url = '';
+    if ($is_media) {
+        $media_label = get_the_title($attachment_id);
+        if ($media_label === '') {
+            $attachment_path = get_attached_file($attachment_id);
+            $media_label = $attachment_path ? wp_basename($attachment_path) : 'Mediathekbild ausgewählt';
+        }
+        $preview_url = fsr_image_to_url($stored_value, 'thumbnail');
+    }
+    ?>
+    <div class="fsr-image-picker <?php echo esc_attr($wrapper_class); ?><?php echo $is_media ? ' is-media' : ''; ?>">
+        <label class="fsr-image-source-label">
+            Bildquelle:<br>
+            <select class="fsr-image-source" aria-label="Bildquelle">
+                <option value="url" <?php selected($is_media, false); ?>>Externe URL</option>
+                <option value="media" <?php selected($is_media, true); ?>>WP-Mediathek</option>
+            </select>
+        </label>
+
+        <input
+            type="hidden"
+            class="fsr-image-value"
+            name="<?php echo esc_attr($name); ?>"
+            value="<?php echo esc_attr($stored_value); ?>"
+        >
+
+        <div class="fsr-image-url-controls" <?php echo $is_media ? 'hidden' : ''; ?>>
+            <label>
+                Bild-URL:<br>
+                <input
+                    type="text"
+                    class="fsr-image-url-input"
+                    value="<?php echo esc_attr($url_value); ?>"
+                    placeholder="https://..."
+                    autocomplete="url"
+                >
+            </label>
+        </div>
+
+        <div class="fsr-image-media-controls" <?php echo !$is_media ? 'hidden' : ''; ?>>
+            <div class="fsr-image-media-actions">
+                <button type="button" class="button fsr-image-select-media">Bild auswählen</button>
+                <button type="button" class="button-link-delete fsr-image-clear-media">Auswahl entfernen</button>
+            </div>
+            <span class="fsr-image-media-status" role="status"><?php echo $is_media ? esc_html($media_label) : 'Kein Bild ausgewählt'; ?></span>
+            <img
+                class="fsr-image-preview"
+                src="<?php echo esc_url($preview_url); ?>"
+                alt=""
+                <?php echo $preview_url ? '' : 'hidden'; ?>
+            >
+        </div>
+    </div>
+    <?php
+}
 
 
 function fsr_membercards_search($search_term) {

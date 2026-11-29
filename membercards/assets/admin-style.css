@@ -327,3 +327,79 @@
         grid-template-columns: 1fr;
     }
 }
+
+
+/* Shared URL / WordPress Media Library image picker. */
+.fsr-image-picker {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 7px;
+    min-width: 0;
+}
+
+.fsr-image-picker-suffix {
+    max-width: 620px;
+    margin: 10px 0;
+}
+
+.fsr-image-source-label,
+.fsr-image-picker .fsr-image-url-controls label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.fsr-image-picker .fsr-image-source,
+.fsr-image-picker .fsr-image-url-input {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    margin-top: 4px;
+}
+
+.fsr-image-media-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+}
+
+.fsr-image-media-controls[hidden],
+.fsr-image-url-controls[hidden],
+.fsr-image-preview[hidden] {
+    display: none !important;
+}
+
+.fsr-image-media-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.fsr-image-media-status {
+    color: #646970;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.fsr-image-preview {
+    display: block;
+    width: auto;
+    max-width: 100px;
+    max-height: 76px;
+    object-fit: contain;
+    border: 1px solid #c3c4c7;
+    background: #f6f7f7;
+    padding: 3px;
+}
+
+.fsr-mail-suffix-form .fsr-image-picker {
+    max-width: 620px;
+}
+
+.fsr-mail-suffix-form .fsr-image-source,
+.fsr-mail-suffix-form .fsr-image-url-input {
+    width: 100%;
+}

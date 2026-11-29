@@ -53,7 +53,10 @@ foreach ($teams as $team_id => $team_data) {
                     '; --fsr-cols-tablet:' . esc_attr($tablet_cols) .
                     '; --fsr-cols-mobile:' . esc_attr($mobile_cols) . ';">';
             }
-            $img = !empty($m['image']) ? esc_url($m['image']) : 'https://www.gravatar.com/avatar/?d=mp&s=150';
+            $img = fsr_image_to_url($m['image'] ?? '', 'medium');
+            if ($img === '') {
+                $img = 'https://www.gravatar.com/avatar/?d=mp&s=150';
+            }
             $full_name = trim(($m['first_name'] ?? '') . ' ' . ($m['last_name'] ?? ''));
             $team_label = ucfirst($team_id);
             $prefix = !empty($m['email_prefix']) ? $m['email_prefix'] : '';
@@ -101,7 +104,10 @@ foreach ($teams as $team_id => $team_data) {
     } else {
         echo '<div class="fsr-members-grid" style="--fsr-cols-desktop:' . esc_attr($desktop_cols) . '; --fsr-cols-tablet:' . esc_attr($tablet_cols) . '; --fsr-cols-mobile:' . esc_attr($mobile_cols) . ';">';
         foreach ($team_data['list'] as $m) {
-        $img = !empty($m['image']) ? esc_url($m['image']) : 'https://www.gravatar.com/avatar/?d=mp&s=150';
+        $img = fsr_image_to_url($m['image'] ?? '', 'medium');
+        if ($img === '') {
+            $img = 'https://www.gravatar.com/avatar/?d=mp&s=150';
+        }
         $full_name = trim(($m['first_name'] ?? '') . ' ' . ($m['last_name'] ?? ''));
         $team_label = ucfirst($team_id);
         $prefix = !empty($m['email_prefix']) ? $m['email_prefix'] : '';
@@ -144,7 +150,10 @@ foreach ($teams as $team_id => $team_data) {
                     <span class="fsr-email-text">
                         <?php echo esc_html($prefix); ?>
                     </span>
-                    <img src="<?php echo esc_url(fsr_image_to_url(get_option('fsr_mail_suffix_url', ''))); ?>" alt="@-Suffix" class="fsr-email-suffix-image">
+                    <?php $suffix_image = fsr_get_mail_suffix_setting(); ?>
+                    <?php if (!empty($suffix_image)) : ?>
+                        <img src="<?php echo esc_url($suffix_image); ?>" alt="@-Suffix" class="fsr-email-suffix-image">
+                    <?php endif; ?>
                 </div>
             <?php endif; ?>
         </article>

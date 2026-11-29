@@ -24,7 +24,7 @@ $desktop_cols = max(1, min(6, absint($layout_settings['desktop_cols'] ?? 4)));
 $tablet_cols = max(1, min($desktop_cols, absint($layout_settings['tablet_cols'] ?? 2)));
 $mobile_cols = max(1, min($tablet_cols, absint($layout_settings['mobile_cols'] ?? 1)));
 
-$mail_suffix = fsr_get_mail_suffix_setting();
+$mail_suffix = fsr_get_mail_suffix_setting_raw();
 
 $shortcode_usage = isset($shortcode_usage) && is_array($shortcode_usage) ? $shortcode_usage : [];
 $all_amt_tags_json = wp_json_encode(array_values($unique_amter));
@@ -55,10 +55,10 @@ $all_amt_tags_json = wp_json_encode(array_values($unique_amter));
     </div>
 
     <div class="fsr-mail-atsuffix">
-        <h4>URL des Mail @-Suffix</h4>
+        <h4>Bild für das Mail @-Suffix</h4>
         <form method="post" action="options.php" class="fsr-mail-suffix-form">
             <?php settings_fields('fsr_mail_suffix_url'); ?>
-            <input type="text" name="fsr_mail_suffix_url" value="<?php echo esc_attr($mail_suffix); ?>" placeholder="https://de.wikipedia.org/wiki/Datei:Example.png#/media/Datei:Example.png" style="width: 100%;">
+            <?php fsr_render_image_picker_field('fsr_mail_suffix_url', $mail_suffix, 'fsr-image-picker-suffix'); ?>
             <?php submit_button('Suffix speichern', 'secondary', 'submit', false); ?>
         </form>
     </div>
@@ -108,7 +108,7 @@ $all_amt_tags_json = wp_json_encode(array_values($unique_amter));
                         <input type="hidden" class="fsr-member-id" name="fsr_members_settings[members][<?php echo $index; ?>][id]" value="<?php echo esc_attr($member['id'] ?? 0); ?>" />
                         <label class="col-4">Vorname:<br><input type="text" class="fsr-input-firstname" name="fsr_members_settings[members][<?php echo $index; ?>][first_name]" value="<?php echo esc_attr($member['first_name'] ?? ''); ?>" required /></label>
                         <label class="col-4">Nachname:<br><input type="text" class="fsr-input-lastname" name="fsr_members_settings[members][<?php echo $index; ?>][last_name]" value="<?php echo esc_attr($member['last_name'] ?? ''); ?>" required /></label>
-                        <label class="col-4">Bild-URL:<br><input type="text" name="fsr_members_settings[members][<?php echo $index; ?>][image]" value="<?php echo esc_attr($member['image'] ?? ''); ?>" placeholder="https://..." /></label>
+                        <?php fsr_render_image_picker_field('fsr_members_settings[members][' . $index . '][image]', $member['image'] ?? '', 'col-4'); ?>
 
                         <label class="col-4">Studiengang:<br><input type="text" name="fsr_members_settings[members][<?php echo $index; ?>][studiengang]" value="<?php echo esc_attr($member['studiengang'] ?? ''); ?>" /></label>
                         <label class="col-2">Abschluss:<br>
@@ -190,6 +190,101 @@ jQuery(document).ready(function($) {
     const nonce = $('#fsr_member_admin_nonce').val();
     const allAmtTags = <?php echo $all_amt_tags_json ? $all_amt_tags_json : '[]'; ?>;
     let activeFilter = 'all';
+
+    // Keep both source values while switching, so toggling the mode does not
+    // accidentally discard a URL or a previously selected Media Library image.
+    $('.fsr-image-picker').each(function() {
+        const field = $(this);
+        const mode = field.find('.fsr-image-source').val();
+        const value = String(field.find('.fsr-image-value').val() || '');
+        field.data('image-url', mode === 'url' ? value : '');
+        field.data('image-media', mode === 'media' ? value : '');
+    });
+
+    function setImagePickerMode(field, mode) {
+        const valueField = field.find('.fsr-image-value');
+        const currentMode = field.find('.fsr-image-source').val();
+        const currentValue = String(valueField.val() || '');
+
+        if (currentMode === 'media') {
+            field.data('image-media', currentValue);
+        } else {
+            field.data('image-url', currentValue);
+        }
+
+        if (mode === 'media') {
+            const mediaValue = String(field.data('image-media') || '');
+            valueField.val(mediaValue);
+            field.find('.fsr-image-url-controls').prop('hidden', true);
+            field.find('.fsr-image-media-controls').prop('hidden', false);
+            if (!mediaValue) {
+                field.find('.fsr-image-media-status').text('Kein Bild ausgewählt');
+                field.find('.fsr-image-preview').prop('hidden', true).attr('src', '');
+            }
+            field.addClass('is-media');
+        } else {
+            const urlValue = String(field.data('image-url') || '');
+            valueField.val(urlValue);
+            field.find('.fsr-image-url-input').val(urlValue);
+            field.find('.fsr-image-url-controls').prop('hidden', false);
+            field.find('.fsr-image-media-controls').prop('hidden', true);
+            field.removeClass('is-media');
+        }
+
+        field.find('.fsr-image-source').val(mode);
+    }
+
+    $(document).on('change', '.fsr-image-source', function() {
+        setImagePickerMode($(this).closest('.fsr-image-picker'), $(this).val());
+    });
+
+    $(document).on('input change', '.fsr-image-url-input', function() {
+        const field = $(this).closest('.fsr-image-picker');
+        field.data('image-url', $(this).val());
+        field.find('.fsr-image-value').val($(this).val());
+    });
+
+    $(document).on('click', '.fsr-image-select-media', function(event) {
+        event.preventDefault();
+
+        const field = $(this).closest('.fsr-image-picker');
+        if (!window.wp || !wp.media) {
+            field.find('.fsr-image-media-status').text('Die WordPress-Mediathek konnte nicht geladen werden.');
+            return;
+        }
+
+        const frame = wp.media({
+            title: 'Bild aus der Mediathek auswählen',
+            button: { text: 'Bild übernehmen' },
+            library: { type: 'image' },
+            multiple: false
+        });
+
+        frame.on('select', function() {
+            const attachment = frame.state().get('selection').first().toJSON();
+            const imageValue = 'attachment:' + parseInt(attachment.id, 10);
+            const previewUrl = attachment.sizes && attachment.sizes.thumbnail
+                ? attachment.sizes.thumbnail.url
+                : attachment.url;
+
+            field.data('image-media', imageValue);
+            field.find('.fsr-image-value').val(imageValue);
+            field.find('.fsr-image-media-status').text(attachment.filename || attachment.title || ('Bild #' + attachment.id));
+            field.find('.fsr-image-preview').attr('src', previewUrl).prop('hidden', !previewUrl);
+        });
+
+        frame.open();
+    });
+
+    $(document).on('click', '.fsr-image-clear-media', function(event) {
+        event.preventDefault();
+
+        const field = $(this).closest('.fsr-image-picker');
+        field.data('image-media', '');
+        field.find('.fsr-image-value').val('');
+        field.find('.fsr-image-media-status').text('Kein Bild ausgewählt');
+        field.find('.fsr-image-preview').attr('src', '').prop('hidden', true);
+    });
 
     function slugify(text) {
         return text.toString().toLowerCase()
@@ -302,7 +397,35 @@ jQuery(document).ready(function($) {
         });
     }
 
+    function createImagePickerField(fieldName) {
+        return `
+        <div class="fsr-image-picker col-4">
+            <label class="fsr-image-source-label">
+                Bildquelle:<br>
+                <select class="fsr-image-source" aria-label="Bildquelle">
+                    <option value="url" selected>Externe URL</option>
+                    <option value="media">WP-Mediathek</option>
+                </select>
+            </label>
+            <input type="hidden" class="fsr-image-value" name="${escapeHtml(fieldName)}" value="">
+            <div class="fsr-image-url-controls">
+                <label>Bild-URL:<br>
+                    <input type="text" class="fsr-image-url-input" value="" placeholder="https://..." autocomplete="url">
+                </label>
+            </div>
+            <div class="fsr-image-media-controls" hidden>
+                <div class="fsr-image-media-actions">
+                    <button type="button" class="button fsr-image-select-media">Bild auswählen</button>
+                    <button type="button" class="button-link-delete fsr-image-clear-media">Auswahl entfernen</button>
+                </div>
+                <span class="fsr-image-media-status" role="status">Kein Bild ausgewählt</span>
+                <img class="fsr-image-preview" src="" alt="" hidden>
+            </div>
+        </div>`;
+    }
+
     function createMemberRow(index) {
+        const imageField = createImagePickerField('fsr_members_settings[members][' + index + '][image]');
         return `
         <div class="fsr-member-row fsr-team-gewaehlte is-expanded" data-member-id="0">
             <div class="fsr-row-header">
@@ -318,7 +441,7 @@ jQuery(document).ready(function($) {
                     <input type="hidden" class="fsr-member-id" name="fsr_members_settings[members][${index}][id]" value="" />
                     <label class="col-4">Vorname:<br><input type="text" class="fsr-input-firstname" name="fsr_members_settings[members][${index}][first_name]" required /></label>
                     <label class="col-4">Nachname:<br><input type="text" class="fsr-input-lastname" name="fsr_members_settings[members][${index}][last_name]" required /></label>
-                    <label class="col-4">Bild-URL:<br><input type="text" name="fsr_members_settings[members][${index}][image]" placeholder="https://..." /></label>
+                    ${imageField}
                     <label class="col-4">Studiengang:<br><input type="text" name="fsr_members_settings[members][${index}][studiengang]" /></label>
                     <label class="col-2">Abschluss:<br><select name="fsr_members_settings[members][${index}][abschluss]"><option value="">-</option><option value="B.Sc.">B.Sc.</option><option value="M.Sc.">M.Sc.</option><option value="Abgeschlossen">Abgeschlossen</option></select></label>
                     <label class="col-2">Pronomen:<br><input type="text" name="fsr_members_settings[members][${index}][pronomen]" placeholder="er/ihm" /></label>
