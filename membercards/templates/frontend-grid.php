@@ -140,9 +140,12 @@ foreach ($teams as $team_id => $team_data) {
                 </div>
             <?php endif; ?>
             <?php if (!empty($prefix)): ?>
-                <p class="fsr-email-text">
-                    <?php echo esc_html($prefix . FSR_EMAIL_SUFFIX); ?>
-                </p>
+                <div class="fsr-email-text" style="display: flex; align-items: center;">
+                    <span class="fsr-email-text">
+                        <?php echo esc_html($prefix); ?>
+                    </span>
+                    <img src="<?php echo esc_url(fsr_image_to_url(get_option('fsr_mail_suffix_url', ''))); ?>" alt="@-Suffix" class="fsr-email-suffix-image">
+                </div>
             <?php endif; ?>
         </article>
         <?php

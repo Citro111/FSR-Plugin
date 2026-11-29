@@ -16,11 +16,9 @@ function fsr_etit_office_hours_shortcode($atts): string {
         $member_map[$member_id] = [
             'first_name' => (string) ($member['first_name'] ?? ''),
             'last_name'  => (string) ($member['last_name'] ?? ''),
-            'email'      => !empty($member['email_prefix'])
-                ? $member['email_prefix'] . FSR_ETIT_EMAIL_SUFFIX
-                : '',
             'study'      => trim((string) ($member['studiengang'] ?? '') . ' ' . (string) ($member['abschluss'] ?? '')),
             'roles'      => array_filter(array_map('trim', explode(',', (string) ($member['amt'] ?? '')))),
+            'email'      => (string) ($member['email'] ?? ''),
         ];
     }
 
@@ -148,8 +146,13 @@ function fsr_etit_office_hours_shortcode($atts): string {
                                     if ($name !== '') {
                                         $parts[] = esc_html($name);
                                     }
-                                    if ($member['email'] !== '') {
-                                        $parts[] = esc_html($member['email']);
+                                    if (!empty($member['email'])) {
+                                        $suffix_image = fsr_get_mail_suffix_setting();
+                                        $email_output = esc_html($member['email']);
+                                        if (!empty($suffix_image)) {
+                                            $email_output .= ' <img src="' . esc_url($suffix_image) . '" alt="@" class="fsr-email-suffix">';
+                                        }
+                                        $parts[] = $email_output;
                                     }
                                     if ($member['study'] !== '') {
                                         $parts[] = '<strong class="fsr-oh-study">' . esc_html($member['study']) . '</strong>';

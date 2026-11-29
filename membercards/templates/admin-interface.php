@@ -24,6 +24,8 @@ $desktop_cols = max(1, min(6, absint($layout_settings['desktop_cols'] ?? 4)));
 $tablet_cols = max(1, min($desktop_cols, absint($layout_settings['tablet_cols'] ?? 2)));
 $mobile_cols = max(1, min($tablet_cols, absint($layout_settings['mobile_cols'] ?? 1)));
 
+$mail_suffix = fsr_get_mail_suffix_setting();
+
 $shortcode_usage = isset($shortcode_usage) && is_array($shortcode_usage) ? $shortcode_usage : [];
 $all_amt_tags_json = wp_json_encode(array_values($unique_amter));
 ?>
@@ -49,6 +51,15 @@ $all_amt_tags_json = wp_json_encode(array_values($unique_amter));
                 <label>Mobil<br><input type="number" min="1" max="6" name="fsr_membercards_layout[mobile_cols]" value="<?php echo esc_attr($mobile_cols); ?>"></label>
             </div>
             <?php submit_button('Layout speichern', 'secondary', 'submit', false); ?>
+        </form>
+    </div>
+
+    <div class="fsr-mail-atsuffix">
+        <h4>URL des Mail @-Suffix</h4>
+        <form method="post" action="options.php" class="fsr-mail-suffix-form">
+            <?php settings_fields('fsr_mail_suffix_url'); ?>
+            <input type="text" name="fsr_mail_suffix_url" value="<?php echo esc_attr($mail_suffix); ?>" placeholder="https://de.wikipedia.org/wiki/Datei:Example.png#/media/Datei:Example.png" style="width: 100%;">
+            <?php submit_button('Suffix speichern', 'secondary', 'submit', false); ?>
         </form>
     </div>
 

@@ -554,44 +554,6 @@ function fsr_sanitize_membercards_layout_settings($input) {
         'mobile_cols' => $mobile,
     ];
 }
-/*
-    function fsr_render_member_infos($member, $infos) {
-        if (empty($infos)) {
-            return;
-        }
-        $available = [
-            'email'       => 'email_prefix',
-            'vorname'     => 'first_name',
-            'nachname'    => 'last_name',
-            'amt'         => 'amt',
-            'studiengang' => 'studiengang',
-            'abschluss'   => 'abschluss',
-            'pronomen'    => 'pronomen',
-            'start'       => 'erstes_jahr',
-            'semester'    => 'semester_anzahl',
-            'abgang'      => 'abgang_jahr',
-        ];
-        echo '<div class="fsr-extra-infos">';
-        foreach ($infos as $label) {
-            if (!isset($available[$label])) {
-                continue;
-            }
-            $field = $available[$label];
-            if (empty($member[$field])) {
-                continue;
-            }
-            $value = $member[$field];
-            if ($label === 'email') {
-                $value .= FSR_EMAIL_SUFFIX;
-            }
-            echo '<div class="fsr-extra-info-item">';
-            echo '<strong>' . esc_html(ucfirst($label)) . ':</strong> ';
-            echo esc_html($value);
-            echo '</div>';
-        }
-        echo '</div>';
-    }
-*/
 
 function fsr_register_membercards_layout_settings() {
     register_setting(
@@ -609,6 +571,45 @@ function fsr_get_membercards_layout_settings() {
     $settings = get_option('fsr_membercards_layout', []);
     return wp_parse_args(is_array($settings) ? $settings : [], fsr_membercards_layout_defaults());
 }
+
+function fsr_register_mail_suffix_setting() {
+    register_setting(
+        'fsr_mail_suffix_url',
+        'fsr_mail_suffix_url',
+        [
+            'type' => 'string',
+            'sanitize_callback' => 'sanitize_text_field',
+            'default' => '',
+        ]
+    );
+}
+
+function fsr_get_mail_suffix_setting() {
+    return fsr_image_to_url(get_option('fsr_mail_suffix_url', ''));
+}
+
+function fsr_set_mail_suffix_setting($value) {
+    $value = sanitize_text_field((string) $value);
+    update_option('fsr_mail_suffix_url', $value);
+}
+
+/**
+ * Converts an image URL or WordPress attachment ID into an image URL.
+ */
+function fsr_image_to_url($value, $size = 'full') {
+    if (empty($value)) {
+        return '';
+    }
+    // WordPress Media Library attachment ID
+    if (is_numeric($value)) {
+        $url = wp_get_attachment_image_url((int) $value, $size);
+        return $url ?: '';
+    }
+    // External image URL
+    return esc_url_raw($value);
+}
+
+
 
 function fsr_membercards_search($search_term) {
     $search_term = trim(wp_strip_all_tags($search_term));
@@ -705,7 +706,12 @@ function fsr_member_info_shortcode_renderer($atts) {
         foreach ($fields as $field) {
             if ($field === 'email') {
                 if (!empty($m['email_prefix'])) {
-                    $line[] = esc_html($m['email_prefix'] . FSR_EMAIL_SUFFIX);
+                    $suffix_image = fsr_get_mail_suffix_setting();
+                    $email_output = esc_html($m['email_prefix']);
+                    if (!empty($suffix_image)) {
+                        $email_output .= ' <img src="' . esc_url($suffix_image) . '" alt="@" class="fsr-email-suffix">';
+                    }
+                    $line[] = $email_output;
                 }
                 continue;
             }
