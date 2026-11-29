@@ -154,7 +154,7 @@ foreach ($teams as $team_id => $team_data) {
                 </div>
             <?php endif; ?>
             <?php if (!empty($prefix)): ?>
-                <div>
+                <div class="fsr-email-text">
                     <span>
                         <?php echo esc_html($prefix); ?>
                     </span>
