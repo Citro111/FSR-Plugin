@@ -35,6 +35,7 @@ require_once FSR_ETIT_DIR . 'calendar/calendar.php';
 require_once FSR_ETIT_DIR . 'shortcodes/shortcodes.php';
 require_once FSR_ETIT_DIR . 'updates/updates.php';
 require_once FSR_ETIT_DIR . 'link-marker/link-marker.php';
+require_once FSR_ETIT_DIR . 'winter/snowfall.php';
 
 register_activation_hook(FSR_ETIT_FILE, 'fsr_etit_activate');
 register_deactivation_hook(FSR_ETIT_FILE, 'fsr_etit_deactivate');
