@@ -1,36 +1,35 @@
 @echo off
 setlocal
 
-rem Determine the plugin folder (the folder containing this BAT file).
+rem Ordner ermitteln, in dem diese BAT-Datei liegt
 for %%I in ("%~dp0.") do set "SRC=%%~fI"
+
+rem Ordnername und Elternordner ermitteln
 for %%I in ("%SRC%") do (
     set "PARENT=%%~dpI"
     set "NAME=%%~nxI"
 )
 
-rem Save the ZIP one level above the plugin folder.
+rem ZIP-Datei eine Ebene hoeher speichern
 set "ZIP=%PARENT%%NAME%.zip"
 
 echo.
-echo Source: "%SRC%"
-echo Target: "%ZIP%"
+echo Quelle: "%SRC%"
+echo Ziel:   "%ZIP%"
 echo.
 
-rem Create a standards-compliant ZIP using forward-slash entry paths.
 powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-  "try { Add-Type -AssemblyName System.IO.Compression.FileSystem; " ^
   "$src=$env:SRC; $zip=$env:ZIP; " ^
   "if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }; " ^
-  "[System.IO.Compression.ZipFile]::CreateFromDirectory($src, $zip, [System.IO.Compression.CompressionLevel]::Optimal, $true) " ^
-  "} catch { Write-Error $_; exit 1 }"
+  "Compress-Archive -LiteralPath $src -DestinationPath $zip -Force"
 
 if errorlevel 1 (
     echo.
-    echo ERROR: ZIP could not be created.
+    echo FEHLER: ZIP konnte nicht erstellt werden.
     pause
     exit /b 1
 )
 
 echo.
-echo Finished: "%ZIP%"
+echo Fertig: "%ZIP%"
 pause

@@ -12,7 +12,6 @@ if (!defined('ABSPATH')) {
 const FSR_ETIT_SNOWFALL_OPTION = 'fsr_etit_snowfall_settings';
 const FSR_ETIT_SNOWFALL_PAGE   = 'fsr-etit-settings-snowfall';
 
-add_action('admin_menu', 'fsr_etit_snowfall_admin_menu');
 add_action('admin_init', 'fsr_etit_snowfall_register_settings');
 add_action('admin_enqueue_scripts', 'fsr_etit_snowfall_admin_assets');
 add_action('wp_enqueue_scripts', 'fsr_etit_snowfall_frontend_assets');
@@ -78,22 +77,10 @@ function fsr_etit_snowfall_sanitize_settings($input): array {
     ];
 }
 
-/** Add a dedicated page below the existing FSR ET/IT menu. */
-function fsr_etit_snowfall_admin_menu(): void {
-    add_submenu_page(
-        'fsr-etit-settings',
-        'Schneefall – FSR ET/IT',
-        'Schneefall',
-        'manage_options',
-        FSR_ETIT_SNOWFALL_PAGE,
-        'fsr_etit_snowfall_render_admin_page'
-    );
-}
-
 /** Load the WordPress media picker only on this settings page. */
 function fsr_etit_snowfall_admin_assets(string $hook_suffix): void {
     $page = isset($_GET['page'])
-        ? sanitize_key(fsr_etit_scalar_string(wp_unslash($_GET['page'])))
+        ? sanitize_key(wp_unslash((string) $_GET['page']))
         : '';
 
     if ($page !== FSR_ETIT_SNOWFALL_PAGE) {

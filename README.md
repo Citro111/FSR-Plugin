@@ -125,6 +125,13 @@ WordPress-Papierkorb verschoben, nicht dauerhaft gelöscht.
 - nicht direkt auflösbare interne Links werden im Frontend vom Browser auf 404 geprüft
 - der Link-Bericht sammelt solche Ziele zunächst separat und kann sie per Browser-Prüfung nachträglich verifizieren und bestätigte 404s einsortieren
 
+## Änderungen in 5.0.6
+
+- unvollständigen `add_action()`-Aufruf aus `global/frontend-functions.php` entfernt, der einen PHP-Parse-Error und damit einen Plugin-Ladefehler verursachte
+- Schneefall-Unterseite zentral in der Admin-Menüregistrierung unter **FSR ET/IT > Schneefall** eingetragen
+- Schneefall-Modul beim Laden optional abgesichert; die übrigen Plugin-Funktionen bleiben verfügbar, falls das Modul fehlt
+- doppelte Einbindung des Mitglieder-Stylesheets entfernt
+
 ## Daten und Deinstallation
 
 Das Deaktivieren oder Entfernen des Plugins löscht keine Mitglieder,

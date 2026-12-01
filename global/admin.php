@@ -27,6 +27,15 @@ function fsr_etit_admin_menu(): void {
         ['Link Marker', 'fsr-etit-settings-links', 'fsr_etit_settings_page'],
     ];
 
+    // Keep the snowfall page in the central FSR ET/IT admin menu.
+    // The callback exists only when the optional winter module is available.
+    if (function_exists('fsr_etit_snowfall_render_admin_page')) {
+        $snowfall_slug = defined('FSR_ETIT_SNOWFALL_PAGE')
+            ? FSR_ETIT_SNOWFALL_PAGE
+            : 'fsr-etit-settings-snowfall';
+        $pages[] = ['Schneefall', $snowfall_slug, 'fsr_etit_snowfall_render_admin_page'];
+    }
+
     foreach ($pages as [$title, $slug, $callback]) {
         add_submenu_page(
             'fsr-etit-settings',
