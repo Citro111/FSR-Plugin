@@ -146,4 +146,3 @@ function fsr_etit_flush_log(): void {
 add_action('load-toplevel_page_fsr-etit-settings', 'fsr_etit_flush_log');
 
 
-add_action()

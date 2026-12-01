@@ -15,13 +15,13 @@ function fsr_members_frontend_assets() {
         'fsr-members-css',
         plugin_dir_url(__FILE__) . 'members.css',
         [],
-        '1.0.0'
+        FSR_ETIT_VERSION
     );
 }
 
 function fsr_members_admin_assets($hook) {
     $page = isset($_GET['page'])
-        ? sanitize_key(wp_unslash((string) $_GET['page']))
+        ? sanitize_key(fsr_etit_scalar_string(wp_unslash($_GET['page'])))
         : '';
 
     // Membercards assets are intentionally scoped to their own admin page.
@@ -38,7 +38,7 @@ function fsr_members_admin_assets($hook) {
         'fsr-members-admin-css',
         plugin_dir_url(__FILE__) . 'assets/admin-style.css',
         [],
-        '1.3.0'
+        FSR_ETIT_VERSION
     );
 }
 

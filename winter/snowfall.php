@@ -93,7 +93,7 @@ function fsr_etit_snowfall_admin_menu(): void {
 /** Load the WordPress media picker only on this settings page. */
 function fsr_etit_snowfall_admin_assets(string $hook_suffix): void {
     $page = isset($_GET['page'])
-        ? sanitize_key(wp_unslash((string) $_GET['page']))
+        ? sanitize_key(fsr_etit_scalar_string(wp_unslash($_GET['page'])))
         : '';
 
     if ($page !== FSR_ETIT_SNOWFALL_PAGE) {
