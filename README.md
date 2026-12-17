@@ -51,7 +51,7 @@ angezeigt.
 ### Sprechstundenportal
 
 Das Portal benötigt standardmäßig die WordPress-Berechtigung
-`is_user_logged_in`. Damit können nur Administratoren Sprechstunden anlegen,
+`edit_pages`. Damit können alle mit Seiten-Bearbeitungsrechten Sprechstunden anlegen,
 bearbeiten, löschen oder Zu- und Absagen verwalten. Falls eine andere
 vertrauenswürdige Rolle zuständig sein soll, kann die Berechtigung gezielt
 geändert werden:
@@ -59,10 +59,8 @@ geändert werden:
 ```php
 add_filter(
     'fsr_etit_office_hours_user_is_authenticated',
-    static fn(): string => 'edit_pages'
+    static fn(): string => 'manage_options'
 );
-
-apply_filters('fsr_etit_office_hours_user_is_authenticated', 'manage_options')
 ```
 
 Diese Berechtigung darf nur Rollen erhalten, die sämtliche Sprechstunden und

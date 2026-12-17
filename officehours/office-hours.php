@@ -24,12 +24,13 @@ function fsr_etit_office_hours_register_settings(): void {
     );
 }
 
-/**
- * Capability required for every write in the frontend management portal.
- */
 
-function fsr_etit_office_hours_user_is_authenticated(): bool {
-    return is_user_logged_in();
+function fsr_etit_office_hours_user_is_authenticated(): string {
+    $capability = sanitize_key(fsr_etit_scalar_string(
+        apply_filters('fsr_etit_office_hours_manage_capability', 'edit_pages')
+    ));
+
+    return $capability !== '' ? $capability : 'edit_pages';
 }
 
 function fsr_etit_office_hours_get_settings(): array {

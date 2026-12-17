@@ -213,7 +213,7 @@ function fsr_etit_snowfall_frontend_assets(): void {
         [
             'imageUrl'  => esc_url_raw($image_url),
             'chance'    => $settings['chance'],
-            'flakeCount'=> 60,
+            'flakeCount'=> 150,
         ]
     );
 }

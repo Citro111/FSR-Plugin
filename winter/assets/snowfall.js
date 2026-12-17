@@ -21,7 +21,7 @@
         layer.id = 'fsr-etit-snowfall-layer';
         layer.setAttribute('aria-hidden', 'true');
 
-        const count = Math.max(1, Math.min(100, Number(config.flakeCount) || 18));
+        const count = Math.max(1, Math.min(200, Math.random() * Number(config.flakeCount) || 18));
         let remaining = count;
 
         for (let i = 0; i < count; i += 1) {
