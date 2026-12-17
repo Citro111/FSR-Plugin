@@ -27,11 +27,9 @@ function fsr_etit_office_hours_register_settings(): void {
 /**
  * Capability required for every write in the frontend management portal.
  */
-function fsr_etit_office_hours_manage_capability(): string {
-    $capability = sanitize_key(fsr_etit_scalar_string(
-        apply_filters('fsr_etit_office_hours_manage_capability', 'manage_options')
-    ));
-    return $capability !== '' ? $capability : 'manage_options';
+
+function fsr_etit_office_hours_user_is_authenticated(): bool {
+    return is_user_logged_in();
 }
 
 function fsr_etit_office_hours_get_settings(): array {
@@ -588,7 +586,7 @@ function fsr_etit_office_hours_handle_portal_actions(): array {
     if ($request_method !== 'POST') {
         return [false, ''];
     }
-    if (!current_user_can(fsr_etit_office_hours_manage_capability())) {
+    if (!current_user_can(fsr_etit_office_hours_user_is_authenticated())) {
         return [false, 'Du hast keine Berechtigung, Sprechstunden zu ändern.'];
     }
 

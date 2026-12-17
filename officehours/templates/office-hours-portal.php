@@ -5,7 +5,7 @@ if (!defined('ABSPATH')) {
 }
 
 function fsr_etit_office_hours_portal_shortcode($atts): string {
-    if (!current_user_can(fsr_etit_office_hours_manage_capability())) {
+    if (!current_user_can(fsr_etit_office_hours_user_is_authenticated())) {
         return '<div class="fsr-office-hours-portal-denied">Für die Verwaltung der Sprechstunden fehlen dir die erforderlichen Rechte.</div>';
     }
 
